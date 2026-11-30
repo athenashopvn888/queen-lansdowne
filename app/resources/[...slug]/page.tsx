@@ -5,6 +5,7 @@ import { getResourcePageBySlugParts, getResourceStaticParams, resourceCanonical 
 import { DRY_HERB_VAPORIZER_VS_VAPE_PEN_ROUTE } from "../dryHerbVaporizerVsVapePen.ts";
 import { HOW_TO_PACK_A_BOWL_ROUTE } from "../howToPackABowl.ts";
 import { TRICHOMES_FROST_EXPLAINED_ROUTE } from "../trichomesFrostExplained.ts";
+import { WHAT_IS_A_BOWL_PIECE_ROUTE } from "../whatIsABowlPiece.ts";
 import { stripCigarettePhrases } from "../../lib/showCigarettes";
 
 type ResourceRouteProps = {
@@ -25,7 +26,8 @@ export async function generateMetadata({ params }: ResourceRouteProps): Promise<
     alternates: { canonical: resourceCanonical(page) },
     ...(page.route === TRICHOMES_FROST_EXPLAINED_ROUTE ||
     page.route === HOW_TO_PACK_A_BOWL_ROUTE ||
-    page.route === DRY_HERB_VAPORIZER_VS_VAPE_PEN_ROUTE
+    page.route === DRY_HERB_VAPORIZER_VS_VAPE_PEN_ROUTE ||
+    page.route === WHAT_IS_A_BOWL_PIECE_ROUTE
       ? {
           robots: {
             index: true,
