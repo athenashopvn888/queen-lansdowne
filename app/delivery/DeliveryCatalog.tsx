@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import menu from "./delivery-menu.json";
 import ProductDetailsDrawer from "./ProductDetailsDrawer";
-import { loadDeliveryCatalog, readDeliveryCatalogCache, type DeliveryCatalogProduct } from "../lib/deliveryCatalog";
+import { loadDeliveryCatalog, rememberDeliveryCatalog, type DeliveryCatalogProduct, type ResolvedDeliveryMenu } from "../lib/deliveryCatalog";
 import { deliveryTierRanges, tierRangeText } from "../lib/tierPriceRanges";
 
 type Option = { key: string; label: string; price: number };
@@ -93,22 +93,20 @@ function ProductPricing({ product }: { product: Product }) {
   );
 }
 
-export default function Catalog() {
-  const [products, setProducts] = useState<Product[]>(() => {
-    const saved = readDeliveryCatalogCache();
-    return saved ? menuProducts(saved.products) : bundledProducts;
-  });
+export default function Catalog({ initialMenu }: { initialMenu: ResolvedDeliveryMenu }) {
+  const [products, setProducts] = useState<Product[]>(() => menuProducts(initialMenu.products));
   const [activeTier, setActiveTier] = useState<TierFilter>("ALL");
   const [search, setSearch] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const closeDetails = useCallback(() => setSelectedProduct(null), []);
   useEffect(() => {
     const controller = new AbortController();
+    if (initialMenu.source !== "snapshot") rememberDeliveryCatalog(initialMenu);
     loadDeliveryCatalog(catalogUrl, shippedMenu, controller.signal)
       .then((payload) => setProducts(menuProducts(payload.products)))
       .catch(() => {});
     return () => controller.abort();
-  }, []);
+  }, [initialMenu]);
 
   const filtered = useMemo(() => products.filter((product) => {
     if (activeTier !== "ALL" && tier(product) !== activeTier) return false;

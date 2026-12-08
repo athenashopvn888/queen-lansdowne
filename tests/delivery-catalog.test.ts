@@ -56,6 +56,7 @@ test("a 49-product same-store catalog is the live menu", async () => {
   globalThis.fetch = mockFetch(catalog(49)) as typeof fetch;
   try {
     const menu = await loadDeliveryCatalog(CATALOG_URL, snapshot());
+    assert.equal(menu.source, "live");
     assert.equal(menu.products.length, 49);
     assert.equal(menu.importedAt, IMPORTED_AT);
     assert.equal(menu.products[0]?.publicProductId, "p1");
@@ -78,12 +79,14 @@ test("a failed fetch keeps the last good menu, else the shipped snapshot", async
       throw new Error("network");
     }) as typeof fetch;
     const kept = await loadDeliveryCatalog(CATALOG_URL, snapshot());
+    assert.equal(kept.source, "saved");
     assert.equal(kept.products.length, 49);
     assert.equal(kept.importedAt, live.importedAt);
     assert.equal(kept.products[0]?.publicProductId, "p1");
 
     resetDeliveryCatalogCache();
     const shipped = await loadDeliveryCatalog(CATALOG_URL, snapshot());
+    assert.equal(shipped.source, "snapshot");
     assert.equal(shipped.products.length, 1);
     assert.equal(shipped.products[0]?.publicProductId, "shipped");
   } finally {

@@ -1,4 +1,5 @@
 export const DELIVERY_CATALOG_STORE_ID = "QLC";
+export const DELIVERY_CATALOG_URL = "https://milestone-1-demo.vercel.app/api/catalog?store=QLC";
 
 export type DeliveryCatalogProduct = {
   publicProductId: string;
@@ -19,6 +20,10 @@ export type DeliveryMenu = {
   importedAt: string;
 };
 
+export type DeliveryMenuSource = "live" | "saved" | "snapshot";
+
+export type ResolvedDeliveryMenu = DeliveryMenu & { source: DeliveryMenuSource };
+
 /**
  * A non-empty priced catalog for this store is the menu. Version and import
  * date are not store signals. A count floor of 50 rejected the live 49-product
@@ -34,6 +39,15 @@ export function resetDeliveryCatalogCache(): void {
 export function readDeliveryCatalogCache(): DeliveryMenu | null {
   const saved = memory.__qlcDeliveryLastGood;
   return saved && saved.products.length > 0 ? saved : null;
+}
+
+export function rememberDeliveryCatalog(menu: DeliveryMenu): void {
+  if (menu.products.length === 0) return;
+  memory.__qlcDeliveryLastGood = { products: menu.products, importedAt: menu.importedAt };
+}
+
+function withSource(menu: DeliveryMenu, source: DeliveryMenuSource): ResolvedDeliveryMenu {
+  return { products: menu.products, importedAt: menu.importedAt, source };
 }
 
 function text(value: unknown): string {
@@ -85,19 +99,20 @@ export function parseCatalogPayload(
   return { products, importedAt: String(data.importedAt || "") };
 }
 
-function cachedOrSnapshot(snapshot: DeliveryMenu): DeliveryMenu {
-  return readDeliveryCatalogCache() ?? snapshot;
+function cachedOrSnapshot(snapshot: DeliveryMenu): ResolvedDeliveryMenu {
+  const saved = readDeliveryCatalogCache();
+  return saved ? withSource(saved, "saved") : withSource(snapshot, "snapshot");
 }
 
 export async function loadDeliveryCatalog(
   catalogUrl: string,
   snapshot: DeliveryMenu,
   signal?: AbortSignal,
-): Promise<DeliveryMenu> {
+): Promise<ResolvedDeliveryMenu> {
   try {
     const timeout = AbortSignal.timeout(15000);
     const combined = signal ? AbortSignal.any([signal, timeout]) : timeout;
-    const response = await fetch(catalogUrl, { signal: combined });
+    const response = await fetch(catalogUrl, { signal: combined, next: { revalidate: 300 } });
     const textBody = await response.text();
     let data: Record<string, unknown> | null = null;
     try {
@@ -107,8 +122,8 @@ export async function loadDeliveryCatalog(
     }
     const parsed = parseCatalogPayload(response.status, data);
     if (parsed) {
-      memory.__qlcDeliveryLastGood = parsed;
-      return parsed;
+      rememberDeliveryCatalog(parsed);
+      return withSource(parsed, "live");
     }
     return cachedOrSnapshot(snapshot);
   } catch (error) {
