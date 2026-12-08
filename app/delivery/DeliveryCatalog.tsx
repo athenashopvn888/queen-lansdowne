@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import menu from "./delivery-menu.json";
 import ProductDetailsDrawer from "./ProductDetailsDrawer";
+import { loadDeliveryCatalog, rememberDeliveryCatalog, type DeliveryCatalogProduct, type ResolvedDeliveryMenu } from "../lib/deliveryCatalog";
 import { deliveryTierRanges, tierRangeText } from "../lib/tierPriceRanges";
 
 type Option = { key: string; label: string; price: number };
@@ -13,6 +14,12 @@ type Tier = "SHREDS" | "Budget" | "BC Premium" | "CRAFTS" | "Exotics";
 type Product = { publicProductId: string; name: string; tier: Tier; category: string; strain: string; thc: string; effects: string[]; description: string | null; images: string[]; priceOptions: Option[]; offers?: Offer[] };
 type TierFilter = "ALL" | Tier;
 const bundledProducts = menu.products as Product[];
+const catalogUrl = "https://milestone-1-demo.vercel.app/api/catalog?store=QLC";
+const shippedMenu = { products: bundledProducts as unknown as DeliveryCatalogProduct[], importedAt: "" };
+
+function menuProducts(products: DeliveryCatalogProduct[]): Product[] {
+  return products as unknown as Product[];
+}
 const tierFilters: TierFilter[] = ["ALL", "Exotics", "CRAFTS", "BC Premium", "Budget", "SHREDS"];
 const tierDisplayOrder: Tier[] = ["Exotics", "CRAFTS", "BC Premium", "Budget", "SHREDS"];
 
@@ -86,25 +93,20 @@ function ProductPricing({ product }: { product: Product }) {
   );
 }
 
-export default function Catalog() {
-  const [products, setProducts] = useState<Product[]>(bundledProducts);
+export default function Catalog({ initialMenu }: { initialMenu: ResolvedDeliveryMenu }) {
+  const [products, setProducts] = useState<Product[]>(() => menuProducts(initialMenu.products));
   const [activeTier, setActiveTier] = useState<TierFilter>("ALL");
   const [search, setSearch] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const closeDetails = useCallback(() => setSelectedProduct(null), []);
   useEffect(() => {
     const controller = new AbortController();
-    fetch("https://milestone-1-demo.vercel.app/api/catalog?store=QLC", { signal: controller.signal })
-      .then((response) => response.ok ? response.json() : Promise.reject())
-      .then((payload) => {
-        if (Array.isArray(payload.products) && payload.products.length >= 50
-          && payload.products.every((product: Product) => product.publicProductId && product.tier && Array.isArray(product.images))) {
-          setProducts(payload.products);
-        }
-      })
+    if (initialMenu.source !== "snapshot") rememberDeliveryCatalog(initialMenu);
+    loadDeliveryCatalog(catalogUrl, shippedMenu, controller.signal)
+      .then((payload) => setProducts(menuProducts(payload.products)))
       .catch(() => {});
     return () => controller.abort();
-  }, []);
+  }, [initialMenu]);
 
   const filtered = useMemo(() => products.filter((product) => {
     if (activeTier !== "ALL" && tier(product) !== activeTier) return false;

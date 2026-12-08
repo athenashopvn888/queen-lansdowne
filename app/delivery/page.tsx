@@ -3,6 +3,7 @@ import DeliveryContent from "./DeliveryContent";
 import menu from "./delivery-menu.json";
 import NearMeFaq from "../components/NearMeFaq";
 import nearMeFaq from "../lib/nearMeFaq.json";
+import { DELIVERY_CATALOG_URL, loadDeliveryCatalog, type DeliveryCatalogProduct } from "../lib/deliveryCatalog";
 
 export const metadata: Metadata = {
   title: { absolute: "Weed Delivery Toronto | Queen Lansdowne Cannabis" },
@@ -10,7 +11,10 @@ export const metadata: Metadata = {
   alternates: { canonical: "https://www.queenlansdownecannabis.ca/weed-delivery-toronto" },
 };
 
-export default function DeliveryPage() {
+const shippedMenu = { products: menu.products as unknown as DeliveryCatalogProduct[], importedAt: "" };
+
+export default async function DeliveryPage() {
+  const catalog = await loadDeliveryCatalog(DELIVERY_CATALOG_URL, shippedMenu);
   const structuredData = [
     {
       "@context": "https://schema.org",
@@ -48,7 +52,7 @@ export default function DeliveryPage() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData).replace(/</g, "\\u003c") }}
       />
-      <DeliveryContent />
+      <DeliveryContent initialMenu={catalog} />
       <NearMeFaq id="delivery-near-me" q={nearMeFaq.delivery!.q} a={nearMeFaq.delivery!.a} />
     </>
   );
