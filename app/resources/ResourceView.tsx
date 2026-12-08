@@ -19,6 +19,7 @@ import { SHOW_CIGARETTES, isCigaretteHref, stripCigarettePhrases } from "../lib/
 import { DRY_HERB_VAPORIZER_VS_VAPE_PEN_ROUTE } from "./dryHerbVaporizerVsVapePen.ts";
 import { HOW_TO_PACK_A_BOWL_ROUTE } from "./howToPackABowl.ts";
 import { TRICHOMES_FROST_EXPLAINED_ROUTE } from "./trichomesFrostExplained.ts";
+import { SESSION_VS_ON_DEMAND_VAPORIZER_ROUTE } from "./sessionVsOnDemandVaporizer.ts";
 import { WHAT_IS_A_BOWL_PIECE_ROUTE } from "./whatIsABowlPiece.ts";
 
 function displayDate(value: string) {
@@ -323,7 +324,8 @@ function gateResourcePage(page: ResourcePage): ResourcePage {
     page.route === TRICHOMES_FROST_EXPLAINED_ROUTE ||
     page.route === HOW_TO_PACK_A_BOWL_ROUTE ||
     page.route === DRY_HERB_VAPORIZER_VS_VAPE_PEN_ROUTE ||
-    page.route === WHAT_IS_A_BOWL_PIECE_ROUTE
+    page.route === WHAT_IS_A_BOWL_PIECE_ROUTE ||
+    page.route === SESSION_VS_ON_DEMAND_VAPORIZER_ROUTE
   ) {
     return page;
   }
@@ -400,7 +402,8 @@ export default function ResourceView({ page: sourcePage }: { page: ResourcePage 
 
         {page.route === HOW_TO_PACK_A_BOWL_ROUTE ||
         page.route === DRY_HERB_VAPORIZER_VS_VAPE_PEN_ROUTE ||
-        page.route === WHAT_IS_A_BOWL_PIECE_ROUTE ? null : (
+        page.route === WHAT_IS_A_BOWL_PIECE_ROUTE ||
+        page.route === SESSION_VS_ON_DEMAND_VAPORIZER_ROUTE ? null : (
           <div className={styles.storeCta}>
             <p>
               Use the current menu for product details and the store page for current visit information before

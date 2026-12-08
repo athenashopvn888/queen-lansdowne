@@ -1,6 +1,7 @@
 import { dryHerbVaporizerVsVapePenPage } from "./dryHerbVaporizerVsVapePen.ts";
 import { howToPackABowlPage } from "./howToPackABowl.ts";
 import { trichomesFrostExplainedPage } from "./trichomesFrostExplained.ts";
+import { sessionVsOnDemandVaporizerPage } from "./sessionVsOnDemandVaporizer.ts";
 import { whatIsABowlPiecePage } from "./whatIsABowlPiece.ts";
 
 export type ResourceAuthor = {
@@ -3348,6 +3349,7 @@ export const RESOURCE_ROUTE_LABELS: Record<string, string> = {
   [howToPackABowlPage.route]: howToPackABowlPage.h1,
   [dryHerbVaporizerVsVapePenPage.route]: dryHerbVaporizerVsVapePenPage.h1,
   [whatIsABowlPiecePage.route]: whatIsABowlPiecePage.h1,
+  [sessionVsOnDemandVaporizerPage.route]: sessionVsOnDemandVaporizerPage.h1,
 };
 export const RESOURCE_PAGES: ResourcePage[] = [
   ...BASE_RESOURCE_PAGES.map((page) => ({ ...page, ...(PINKY_RESOURCE_OVERRIDES[page.route] || {}) })),
@@ -3356,6 +3358,7 @@ export const RESOURCE_PAGES: ResourcePage[] = [
   howToPackABowlPage,
   dryHerbVaporizerVsVapePenPage,
   whatIsABowlPiecePage,
+  sessionVsOnDemandVaporizerPage,
 ];
 
 const resourceHome = RESOURCE_PAGES.find((page) => page.route === "/resources");
