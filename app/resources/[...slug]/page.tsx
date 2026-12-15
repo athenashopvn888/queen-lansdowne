@@ -5,6 +5,7 @@ import { getResourcePageBySlugParts, getResourceStaticParams, resourceCanonical 
 import { DRY_HERB_VAPORIZER_VS_VAPE_PEN_ROUTE } from "../dryHerbVaporizerVsVapePen.ts";
 import { HOW_TO_PACK_A_BOWL_ROUTE } from "../howToPackABowl.ts";
 import { TRICHOMES_FROST_EXPLAINED_ROUTE } from "../trichomesFrostExplained.ts";
+import { DRY_HERB_VAPORIZER_WITH_A_BONG_ROUTE } from "../dryHerbVaporizerWithABong.ts";
 import { SESSION_VS_ON_DEMAND_VAPORIZER_ROUTE } from "../sessionVsOnDemandVaporizer.ts";
 import { WHAT_IS_A_BOWL_PIECE_ROUTE } from "../whatIsABowlPiece.ts";
 import { stripCigarettePhrases } from "../../lib/showCigarettes";
@@ -29,7 +30,8 @@ export async function generateMetadata({ params }: ResourceRouteProps): Promise<
     page.route === HOW_TO_PACK_A_BOWL_ROUTE ||
     page.route === DRY_HERB_VAPORIZER_VS_VAPE_PEN_ROUTE ||
     page.route === WHAT_IS_A_BOWL_PIECE_ROUTE ||
-    page.route === SESSION_VS_ON_DEMAND_VAPORIZER_ROUTE
+    page.route === SESSION_VS_ON_DEMAND_VAPORIZER_ROUTE ||
+    page.route === DRY_HERB_VAPORIZER_WITH_A_BONG_ROUTE
       ? {
           robots: {
             index: true,
