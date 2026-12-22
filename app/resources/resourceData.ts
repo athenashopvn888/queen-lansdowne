@@ -1,5 +1,6 @@
 import { dryHerbVaporizerVsVapePenPage } from "./dryHerbVaporizerVsVapePen.ts";
 import { dryHerbVaporizerWithABongPage } from "./dryHerbVaporizerWithABong.ts";
+import { howToGetAStuckBowlOutOfABongPage } from "./howToGetAStuckBowlOutOfABong.ts";
 import { howToPackABowlPage } from "./howToPackABowl.ts";
 import { trichomesFrostExplainedPage } from "./trichomesFrostExplained.ts";
 import { sessionVsOnDemandVaporizerPage } from "./sessionVsOnDemandVaporizer.ts";
@@ -3352,6 +3353,7 @@ export const RESOURCE_ROUTE_LABELS: Record<string, string> = {
   [whatIsABowlPiecePage.route]: whatIsABowlPiecePage.h1,
   [sessionVsOnDemandVaporizerPage.route]: sessionVsOnDemandVaporizerPage.h1,
   [dryHerbVaporizerWithABongPage.route]: dryHerbVaporizerWithABongPage.h1,
+  [howToGetAStuckBowlOutOfABongPage.route]: howToGetAStuckBowlOutOfABongPage.h1,
 };
 export const RESOURCE_PAGES: ResourcePage[] = [
   ...BASE_RESOURCE_PAGES.map((page) => ({ ...page, ...(PINKY_RESOURCE_OVERRIDES[page.route] || {}) })),
@@ -3362,6 +3364,7 @@ export const RESOURCE_PAGES: ResourcePage[] = [
   whatIsABowlPiecePage,
   sessionVsOnDemandVaporizerPage,
   dryHerbVaporizerWithABongPage,
+  howToGetAStuckBowlOutOfABongPage,
 ];
 
 const resourceHome = RESOURCE_PAGES.find((page) => page.route === "/resources");
