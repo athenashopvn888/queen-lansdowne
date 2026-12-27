@@ -38,7 +38,7 @@ import flowersJson from "./flowers.json";
 import itemsJson from "./items.json";
 import type { BoardDeal } from "./flowerDeals";
 import { filterPublicItems } from "./showCigarettes";
-import { getTvData } from "./tvStock";
+import { getTvData } from "./fullPos";
 
 export const allFlowers: FlowerProduct[] = flowersJson as FlowerProduct[];
 export const allItems: ItemProduct[] = itemsJson as ItemProduct[];
@@ -67,9 +67,9 @@ export async function fetchLiveProducts(): Promise<{
       getTvData({ type: "items", appsScriptUrl: APPS_SCRIPT_URL, staticFlowers: allFlowers, staticItems: allItems }),
     ]);
     return {
-      flowers: flowerResult.body as FlowerProduct[],
-      items: filterPublicItems(itemResult.body as ItemProduct[]),
-      isLive: flowerResult.headers["x-tv-data-source"] === "live",
+      flowers: flowerResult.body as unknown as FlowerProduct[],
+      items: filterPublicItems(itemResult.body as unknown as ItemProduct[]),
+      isLive: flowerResult.headers["x-tv-data-source"] === "full-pos",
       stockDate: flowerResult.headers["x-tv-data-as-of"] || null,
     };
   } catch (err) {
