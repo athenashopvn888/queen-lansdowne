@@ -3,6 +3,7 @@ import fs from "node:fs";
 import test from "node:test";
 
 const banner = fs.readFileSync("app/components/SixRedLeafTopBanner.tsx", "utf8");
+const bannerConfig = fs.readFileSync("app/components/useSixRedLeafBannerConfig.ts", "utf8");
 const bannerCss = fs.readFileSync("app/components/SixRedLeafTopBanner.module.css", "utf8");
 const navbar = fs.readFileSync("app/components/Navbar.tsx", "utf8");
 const delivery = fs.readFileSync("app/delivery/DeliveryCatalog.tsx", "utf8");
@@ -24,8 +25,11 @@ test("SixRedLeaf banner is a client component that hides on TV boards", () => {
 test("SixRedLeaf banner uses sponsored delivery assets, link, and dimensions", () => {
   assert.match(banner, /\/images\/sixredleaf-delivery-desktop\.webp/);
   assert.match(banner, /\/images\/sixredleaf-delivery-mobile\.webp/);
-  assert.match(banner, /href=\{LINK_HREF\}/);
-  assert.match(banner, /https:\/\/sixredleaf\.com\/delivery/);
+  assert.match(banner, /useSixRedLeafBannerConfig/);
+  assert.match(banner, /href=\{srl\.href\}/);
+  assert.match(banner, /!srl\.visible/);
+  assert.match(bannerConfig, /https:\/\/sixredleaf\.com\/delivery/);
+  assert.match(bannerConfig, /SRL_STORE_IDS: string\[] = \["QL", "QLC01", "queen-lansdowne"\]/);
   assert.match(banner, /target="_blank"/);
   assert.match(banner, /rel="sponsored noopener noreferrer"/);
   assert.match(banner, /aria-label=\{LINK_LABEL\}/);
