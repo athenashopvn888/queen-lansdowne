@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import menu from "./delivery-menu.json";
 import ProductDetailsDrawer from "./ProductDetailsDrawer";
+import SixRedLeafTopBanner from "../components/SixRedLeafTopBanner";
 import { loadDeliveryCatalog, rememberDeliveryCatalog, type DeliveryCatalogProduct, type ResolvedDeliveryMenu } from "../lib/deliveryCatalog";
 import { deliveryTierRanges, tierRangeText } from "../lib/tierPriceRanges";
 
@@ -127,6 +128,7 @@ export default function Catalog({ initialMenu }: { initialMenu: ResolvedDelivery
           {tierFilters.map((item) => <button className={activeTier === item ? "active" : ""} key={item} onClick={() => setActiveTier(item)} type="button">{item === "ALL" ? "ALL" : `${item.toUpperCase()} WEED`}</button>)}
         </div>
       </header>
+      <SixRedLeafTopBanner />
 
       <section className="qlc-terms-ribbon" aria-labelledby="qlc-terms"><div><p>QLC DELIVERY DETAILS</p><h2 id="qlc-terms"><span>$60 PRODUCT MINIMUM</span><span>$10 DELIVERY FEE</span><span>DELIVERY HOURS 10:00 a.m.–10:00 p.m.</span></h2></div><a href="#how-to-order">Read the ordering steps</a></section>
 
