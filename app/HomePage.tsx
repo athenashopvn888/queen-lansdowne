@@ -8,6 +8,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import styles from "./page.module.css";
+import DeliveryNotice from "./components/DeliveryNotice";
 import FleetAnnouncementBanner from "./components/FleetAnnouncementBanner";
 import HomeTitleBlock from "./components/HomeTitleBlock";
 import Navbar from "./components/Navbar";
@@ -234,6 +235,7 @@ export default function HomePage({ initialFlowers, contentBanners }: { initialFl
       <Navbar />
       <HomeTitleBlock />
       {contentBanners ? <FleetAnnouncementBanner banners={contentBanners} /> : <FleetAnnouncementBanner />}
+      {showCigarettes && <DeliveryNotice />}
       <HomepageTopNotices />
       {/* ── NAVBAR ── */}
 

@@ -1,0 +1,32 @@
+.notice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 6px 16px;
+  box-sizing: border-box;
+  width: min(1200px, calc(100% - 24px));
+  margin: 12px auto;
+  padding: 15px 12px;
+  background: linear-gradient(115deg, #09271e, #124c36 60%, #09271e);
+  color: white;
+  border: 1px solid #d9b361;
+  border-radius: 12px;
+  font-size: clamp(14px, 1.5vw, 18px);
+  line-height: 1.35;
+  text-align: center;
+  overflow-wrap: anywhere;
+}
+.badge {
+  background: #ffe094;
+  color: #142b20;
+  font-weight: 900;
+  padding: 3px 10px;
+  border-radius: 5px;
+  letter-spacing: .08em;
+}
+.notice b { color: #ffe094; }
+@media (max-width: 640px) {
+  .notice { flex-direction: column; gap: 4px; }
+  .notice strong { font-size: 16px; }
+}
