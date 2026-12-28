@@ -35,7 +35,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       : []),
     { url: `${BASE}/cannabis-delivery-queen-west`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     ...(SHOW_CIGARETTES
-      ? [{ url: `${BASE}/native-cigarettes-queen-west`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.8 }]
+      ? [{ url: `${BASE}/native-cigarettes-queen-west`, lastModified: now, changeFrequency: "weekly" as const, priority: 0.9 }]
       : []),
     { url: `${BASE}/nicotine-vape-queen-west`, lastModified: now, changeFrequency: "weekly", priority: 0.8 },
     { url: `${BASE}/vape-shop-queen-west`, lastModified: now, changeFrequency: "daily", priority: 0.8 },

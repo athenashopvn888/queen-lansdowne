@@ -222,6 +222,14 @@ export const CIGARETTES_LP_FAQS: StoreFaq[] = [
     q: "Can I buy Native cigarettes after midnight at this Parkdale-edge shop?",
     a: "Walk-in retail is open 24 hours daily. Bring photo ID. Treat the website category as current information rather than a promise that one brand will still be on the shelf when you arrive.",
   },
+  {
+    q: "Does Queen Lansdowne Cannabis sell loose or single cigarettes on Queen West?",
+    a: "No. This Queen West and Lansdowne / Parkdale-edge shop sells cigarettes as packs and cartons only. Loose cigarettes and single cigarettes are not sold. Adults 19+ need valid government-issued photo ID. Check the live cigarette menu for the pack or carton unit on each listing.",
+  },
+  {
+    q: "Can I walk in or use delivery for cigarette packs and cartons from 1472 Queen St W?",
+    a: "Walk-in retail at 1472 Queen St W, Toronto, ON M6K 1M4 is open 24 hours daily. Delivery ordering from this store runs daily from 10:00 a.m. to 10:00 p.m.; the dispatcher confirms whether your address is eligible. Adults 19+ with valid photo ID. Call +1 (437) 293-8580 if you need the current pack or carton listing before you travel.",
+  },
 ];
 
 export const VAPE_LP_FAQS: StoreFaq[] = [
