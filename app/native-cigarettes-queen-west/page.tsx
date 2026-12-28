@@ -5,8 +5,13 @@ import { getCigaretteSnapshot, toPublicCigaretteState } from "../lib/cigaretteFe
 import Link from "next/link";
 import Navbar from "../components/Navbar";
 import Footer from "../components/Footer";
+import SafeImage from "../components/SafeImage";
 import { StoreMeshNav } from "../components/StoreMeshNav";
 import { JsonLd } from "../lib/jsonLd";
+import { getLiveMenu } from "../lib/liveMenu";
+import { isRealCigaretteItem } from "../lib/cigMarkers";
+import { getItemPriceDisplay } from "../lib/itemPricing";
+import type { ItemProduct } from "../lib/products";
 import {
   STORE_ORIGIN,
   CIGARETTES_LP_PATH,
@@ -15,6 +20,7 @@ import {
   gbpLocation,
 } from "../lib/gbp-location";
 import styles from "../visit/visit.module.css";
+import gridStyles from "./page.module.css";
 
 const PAGE_URL = `${STORE_ORIGIN}${CIGARETTES_LP_PATH}`;
 
@@ -35,15 +41,45 @@ export const metadata: Metadata = {
 
 export const dynamic = "force-dynamic";
 
+function isCigaretteCategory(category: string | undefined) {
+  const key = String(category || "").trim().toUpperCase();
+  return key === "CIGARETTE" || key === "CIGARETTES";
+}
+
+async function loadLiveCigaretteCards(): Promise<ItemProduct[]> {
+  try {
+    const { items } = await getLiveMenu();
+    return items.filter(
+      (item) => isCigaretteCategory(item.category) && isRealCigaretteItem(item) && Boolean(item.slug),
+    );
+  } catch {
+    return [];
+  }
+}
+
+function breadcrumbJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "@id": `${PAGE_URL}#breadcrumb`,
+    itemListElement: [
+      { "@type": "ListItem", position: 1, name: "Home", item: STORE_ORIGIN },
+      { "@type": "ListItem", position: 2, name: "Native Cigarettes Queen West", item: PAGE_URL },
+    ],
+  };
+}
+
 export default async function NativeCigarettesQueenWestPage() {
   if (!toPublicCigaretteState(await getCigaretteSnapshot()).web) redirect("/items/vapes");
+  const cigarettes = await loadLiveCigaretteCards();
   return (
     <>
       <JsonLd data={faqPageJsonLd(CIGARETTES_LP_FAQS, PAGE_URL)} />
+      <JsonLd data={breadcrumbJsonLd()} />
       <main className={styles.main}>
         <Navbar />
         <CigaretteSeasonalNotice sticky />
-        <article className={styles.content}>
+        <article className={`${styles.content} ${gridStyles.wide}`}>
           <p className={styles.kicker}>Queen West · Retail cigarettes · Adults 19+</p>
           <h1 className={styles.pageTitle}>Native cigarettes at Queen Lansdowne Cannabis on Queen West</h1>
           <p className={styles.lede}>
@@ -87,6 +123,79 @@ export default async function NativeCigarettesQueenWestPage() {
                 Homepage visit hub
               </Link>
             </div>
+          </section>
+
+          <section aria-labelledby="cigarettes-live-grid-title">
+            <h2 id="cigarettes-live-grid-title" className={styles.sectionTitle}>
+              Current cigarette packs and cartons on the live menu
+            </h2>
+            <p>
+              These cards come from the same live menu loader as the cigarette category and the
+              store TV feed. Names and posted prices can change. Open a card for the item page,
+              or use the full cigarette category if a listing is missing.
+            </p>
+            {cigarettes.length > 0 ? (
+              <div className={gridStyles.grid}>
+                {cigarettes.map((item) => {
+                  const price = getItemPriceDisplay(item.price, item.sku);
+                  return (
+                    <Link
+                      key={item.sku || item.slug}
+                      href={`/item/${item.slug}`}
+                      className={gridStyles.card}
+                    >
+                      <div className={gridStyles.cardMedia}>
+                        {item.image ? (
+                          <SafeImage
+                            src={item.image}
+                            alt={item.name}
+                            loading="lazy"
+                            className={gridStyles.cardImg}
+                          />
+                        ) : (
+                          <div className={gridStyles.cardPlaceholder}>{item.name[0]}</div>
+                        )}
+                      </div>
+                      <div className={gridStyles.cardBody}>
+                        <h3 className={gridStyles.cardName}>{item.name}</h3>
+                        <p className={gridStyles.cardPrice}>
+                          {price.display || "Ask staff for the current price"}
+                        </p>
+                      </div>
+                    </Link>
+                  );
+                })}
+              </div>
+            ) : (
+              <p className={gridStyles.fallback}>
+                The live cigarette feed is empty or gated right now. Open the{" "}
+                <Link href="/items/cigarettes">cigarette category</Link> for the current listed
+                selection, or call{" "}
+                <a href={`tel:${gbpLocation.phoneIntl}`}>{gbpLocation.phone}</a>.
+              </p>
+            )}
+          </section>
+
+          <section>
+            <h2 className={styles.sectionTitle}>Packs and cartons only · Queen West visit and delivery</h2>
+            <p>
+              Queen Lansdowne Cannabis sells cigarettes as packs and cartons only. Loose
+              cigarettes and single cigarettes are not sold. Adults 19+ must show valid
+              government-issued photo ID.
+            </p>
+            <p>
+              Walk in at {gbpLocation.address}, on Queen West at the Lansdowne / Parkdale edge.
+              The Queen Street door is open 24 hours daily, including overnight. Call{" "}
+              <a href={`tel:${gbpLocation.phoneIntl}`}>{gbpLocation.phone}</a>.
+            </p>
+            <p>
+              Delivery ordering from this store runs daily from 10:00 a.m. to 10:00 p.m. The
+              dispatcher confirms whether your address is eligible. Walk-in hours and delivery
+              hours stay separate. Start from the{" "}
+              <Link href="/weed-delivery-toronto">delivery menu</Link> or the{" "}
+              <Link href="/cannabis-delivery-queen-west">Queen West delivery guide</Link>, or
+              walk in for the current pack and carton shelf.
+            </p>
           </section>
 
           <section>
