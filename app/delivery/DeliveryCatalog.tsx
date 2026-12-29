@@ -3,7 +3,7 @@
 import SodDeliveryScript from "next/script";
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import menu from "./delivery-menu.json";
 import ProductDetailsDrawer from "./ProductDetailsDrawer";
 import SixRedLeafTopBanner from "../components/SixRedLeafTopBanner";
@@ -96,11 +96,19 @@ function ProductPricing({ product }: { product: Product }) {
 }
 
 export default function Catalog({ initialMenu }: { initialMenu: ResolvedDeliveryMenu }) {
+  const [activeMenu, setActiveMenu] = useState<"flowers" | "more">("flowers");
+  const menuRef = useRef<HTMLDivElement>(null);
+  const showFlowers = activeMenu === "flowers";
   const [products, setProducts] = useState<Product[]>(() => menuProducts(initialMenu.products));
   const [activeTier, setActiveTier] = useState<TierFilter>("ALL");
   const [search, setSearch] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const closeDetails = useCallback(() => setSelectedProduct(null), []);
+  function selectMenu(next: typeof activeMenu) {
+    setActiveMenu(next);
+    requestAnimationFrame(() => menuRef.current?.scrollIntoView({ block: "start" }));
+  }
+
   useEffect(() => {
     const controller = new AbortController();
     if (initialMenu.source !== "snapshot") rememberDeliveryCatalog(initialMenu);
@@ -125,7 +133,13 @@ export default function Catalog({ initialMenu }: { initialMenu: ResolvedDelivery
           <nav className="desktop-nav"><a href="#menu">Shop</a><a href="#how-to-order">How to order</a></nav>
           <div className="header-actions"><a className="header-guide" href="#menu">Search</a></div>
         </div>
-        <div className="category-strip qlc-category-strip" aria-label="Flower tier filters">
+        <div className="category-strip qlc-category-strip qlc-menu-switcher" role="group" aria-label="Delivery menu">
+          <button type="button" aria-pressed={showFlowers} aria-controls="qlc-flower-menu" onClick={() => selectMenu("flowers")}>Flowers</button>
+          <button type="button" aria-pressed={!showFlowers} aria-controls="qlc-more-products" onClick={() => selectMenu("more")}>
+            More Products <small>Native Cigarettes</small>
+          </button>
+        </div>
+        <div className="category-strip qlc-category-strip qlc-flower-tiers" aria-label="Flower tier filters" hidden={!showFlowers}>
           {tierFilters.map((item) => <button className={activeTier === item ? "active" : ""} key={item} onClick={() => setActiveTier(item)} type="button">{item === "ALL" ? "ALL" : `${item.toUpperCase()} WEED`}</button>)}
         </div>
       </header>
@@ -169,7 +183,8 @@ export default function Catalog({ initialMenu }: { initialMenu: ResolvedDelivery
           </div>
         </section>
 
-        <section className="menu-layout qlc-three-column-layout" id="menu">
+        <div className="qlc-menu-anchor" id="menu" ref={menuRef}>
+        <section className="menu-layout qlc-three-column-layout" id="qlc-flower-menu" hidden={!showFlowers}>
           <aside className="filter-rail qlc-filter-rail">
             <div className="filter-block"><div className="filter-head"><h2>Flower menu</h2><button type="button" onClick={() => { setActiveTier("ALL"); setSearch(""); }}>Reset</button></div><p className="filter-note">Use the tier bar above to browse from Exotics down to SHREDS.</p></div>
             <div className="filter-block"><h3>Current tier</h3><p className="filter-note"><strong>{activeTier === "ALL" ? "ALL FLOWER" : activeTier.toUpperCase()}</strong><br />{filtered.length} products in this view</p></div>
@@ -190,6 +205,8 @@ export default function Catalog({ initialMenu }: { initialMenu: ResolvedDelivery
           </section>
 
         </section>
+        <div id="qlc-more-products" hidden={showFlowers} data-sod-nonflower-menu="QLC" />
+        </div>
         <section className="qlc-order-steps" id="how-to-order" tabIndex={-1} aria-labelledby="how-to-order-title">
           <p className="eyebrow">HOW TO ORDER</p>
           <h2 id="how-to-order-title">LIVE ORDER connects you with the QLC dispatcher.</h2>
@@ -200,7 +217,6 @@ export default function Catalog({ initialMenu }: { initialMenu: ResolvedDelivery
             <li>The dispatcher confirms availability, delivery details, and next steps.</li>
           </ol>
         </section>
-        <div data-sod-nonflower-menu="QLC" />
         <SodDeliveryScript src="https://milestone-1-demo.vercel.app/delivery-nonflower.js" strategy="afterInteractive" />
       </main>
       <ProductDetailsDrawer product={selectedProduct} storeName="Queen & Lansdowne" onClose={closeDetails} pricing={selectedProduct ? <ProductPricing product={selectedProduct} /> : null} />
