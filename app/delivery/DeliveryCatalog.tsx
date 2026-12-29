@@ -97,17 +97,73 @@ function ProductPricing({ product }: { product: Product }) {
 
 export default function Catalog({ initialMenu }: { initialMenu: ResolvedDeliveryMenu }) {
   const [activeMenu, setActiveMenu] = useState<"flowers" | "more">("flowers");
+  const headerRef = useRef<HTMLElement>(null);
   const menuRef = useRef<HTMLDivElement>(null);
+  const moreProductsRef = useRef<HTMLDivElement>(null);
+  const moreCategoriesRef = useRef<HTMLDivElement>(null);
+  const [widgetReady, setWidgetReady] = useState(false);
   const showFlowers = activeMenu === "flowers";
   const [products, setProducts] = useState<Product[]>(() => menuProducts(initialMenu.products));
   const [activeTier, setActiveTier] = useState<TierFilter>("ALL");
   const [search, setSearch] = useState("");
   const [selectedProduct, setSelectedProduct] = useState<Product | null>(null);
   const closeDetails = useCallback(() => setSelectedProduct(null), []);
+  const scrollToMenu = useCallback(() => {
+    requestAnimationFrame(() => {
+      const menu = menuRef.current;
+      if (!menu) return;
+      menu.scrollIntoView({ block: "start", behavior: "instant" });
+      const headerBottom = headerRef.current?.getBoundingClientRect().bottom ?? 0;
+      const offset = menu.getBoundingClientRect().top - headerBottom - 8;
+      if (offset < 0) window.scrollBy({ top: offset, behavior: "instant" });
+    });
+  }, []);
   function selectMenu(next: typeof activeMenu) {
     setActiveMenu(next);
-    requestAnimationFrame(() => menuRef.current?.scrollIntoView({ block: "start" }));
+    scrollToMenu();
   }
+
+  useEffect(() => {
+    const host = moreProductsRef.current;
+    const row = moreCategoriesRef.current;
+    if (!widgetReady || !host || !row) return;
+
+    let timer: number | undefined;
+    let restore: (() => void) | undefined;
+    const deadline = Date.now() + 15000;
+    const scrollAfterFilter = (event: MouseEvent) => {
+      if (event.target instanceof Element && event.target.closest("button")) scrollToMenu();
+    };
+
+    function placeCategories() {
+      const filters = host?.shadowRoot?.querySelector<HTMLElement>(".nonflower-filters");
+      const originalParent = filters?.parentNode;
+      if (!filters || !originalParent) {
+        if (Date.now() < deadline) timer = window.setTimeout(placeCategories, 100);
+        return;
+      }
+
+      // Move the widget's own controls so category selection stays tied to its catalog.
+      const originalNext = filters.nextSibling;
+      const cigarettes = Array.from(filters.children).find((button) => button.textContent?.trim() === "Native Cigarettes Delivery");
+      const cigaretteNext = cigarettes?.nextSibling ?? null;
+      if (cigarettes) filters.firstElementChild?.after(cigarettes);
+      filters.addEventListener("click", scrollAfterFilter);
+      row?.appendChild(filters);
+
+      restore = () => {
+        filters.removeEventListener("click", scrollAfterFilter);
+        if (cigarettes) filters.insertBefore(cigarettes, cigaretteNext);
+        originalParent.insertBefore(filters, originalNext);
+      };
+    }
+
+    placeCategories();
+    return () => {
+      window.clearTimeout(timer);
+      restore?.();
+    };
+  }, [widgetReady, scrollToMenu]);
 
   useEffect(() => {
     const controller = new AbortController();
@@ -127,7 +183,7 @@ export default function Catalog({ initialMenu }: { initialMenu: ResolvedDelivery
 
   return (
     <div className="qlc-original-shell">
-      <header className="store-header qlc-store-header">
+      <header className="store-header qlc-store-header" ref={headerRef}>
         <div className="header-main">
           <Link className="brand-lockup" href="/" aria-label="Queen and Lansdowne Cannabis homepage"><span className="brand-mark">QLC</span><span><strong>Queen &amp; Lansdowne</strong><small>Delivery menu</small></span></Link>
           <nav className="desktop-nav"><a href="#menu">Shop</a><a href="#how-to-order">How to order</a></nav>
@@ -140,8 +196,9 @@ export default function Catalog({ initialMenu }: { initialMenu: ResolvedDelivery
           </button>
         </div>
         <div className="category-strip qlc-category-strip qlc-flower-tiers" aria-label="Flower tier filters" hidden={!showFlowers}>
-          {tierFilters.map((item) => <button className={activeTier === item ? "active" : ""} key={item} onClick={() => setActiveTier(item)} type="button">{item === "ALL" ? "ALL" : `${item.toUpperCase()} WEED`}</button>)}
+          {tierFilters.map((item) => <button className={activeTier === item ? "active" : ""} key={item} onClick={() => { setActiveTier(item); scrollToMenu(); }} type="button">{item === "ALL" ? "ALL" : `${item.toUpperCase()} WEED`}</button>)}
         </div>
+        <div className="category-strip qlc-category-strip qlc-more-tiers" ref={moreCategoriesRef} hidden={showFlowers} />
       </header>
       <SixRedLeafTopBanner />
 
@@ -205,7 +262,7 @@ export default function Catalog({ initialMenu }: { initialMenu: ResolvedDelivery
           </section>
 
         </section>
-        <div id="qlc-more-products" hidden={showFlowers} data-sod-nonflower-menu="QLC" />
+        <div id="qlc-more-products" ref={moreProductsRef} hidden={showFlowers} data-sod-nonflower-menu="QLC" />
         </div>
         <section className="qlc-order-steps" id="how-to-order" tabIndex={-1} aria-labelledby="how-to-order-title">
           <p className="eyebrow">HOW TO ORDER</p>
@@ -217,7 +274,7 @@ export default function Catalog({ initialMenu }: { initialMenu: ResolvedDelivery
             <li>The dispatcher confirms availability, delivery details, and next steps.</li>
           </ol>
         </section>
-        <SodDeliveryScript src="https://milestone-1-demo.vercel.app/delivery-nonflower.js" strategy="afterInteractive" />
+        <SodDeliveryScript src="https://milestone-1-demo.vercel.app/delivery-nonflower.js" strategy="afterInteractive" onReady={() => setWidgetReady(true)} />
       </main>
       <ProductDetailsDrawer product={selectedProduct} storeName="Queen & Lansdowne" onClose={closeDetails} pricing={selectedProduct ? <ProductPricing product={selectedProduct} /> : null} />
     </div>
