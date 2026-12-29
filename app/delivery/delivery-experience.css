@@ -1777,7 +1777,30 @@ body.product-open .product-drawer {
 
 .qlc-menu-anchor { scroll-margin-top: 180px; }
 .qlc-flower-tiers[hidden],
+.qlc-more-tiers[hidden],
 .qlc-menu-anchor > [hidden] { display: none; }
+
+.qlc-more-tiers .nonflower-filters {
+  display: flex;
+  flex: 0 0 auto;
+  gap: inherit;
+}
+
+.qlc-more-tiers button {
+  min-height: 44px;
+  white-space: nowrap;
+}
+
+.qlc-more-tiers button[aria-pressed="true"] {
+  border-color: var(--qlc-emerald-bright);
+  background: #173126;
+  color: #d9f0e5;
+}
+
+.qlc-more-tiers button:focus-visible {
+  outline: 2px solid var(--qlc-gold);
+  outline-offset: -3px;
+}
 
 .qlc-terms-ribbon {
   min-height: 92px;
